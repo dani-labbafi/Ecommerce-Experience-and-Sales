@@ -5,8 +5,9 @@
 
 **A bilingual storefront and data-driven administration dashboard**
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20BlueStore-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white)](https://dani-labbafi.github.io/test3/)
-[![Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/dani-labbafi/test3)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20BlueStore-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white)](https://dani-labbafi.github.io/Ecommerce-Experience-and-Sales/)
+[![Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/dani-labbafi/Ecommerce-Experience-and-Sales)
+[![Dataset](https://img.shields.io/badge/Dataset-Kaggle-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white)](https://www.kaggle.com/datasets/hendabdelnasser/e-commerce-data/suggestions)
 
 **English · فارسی**
 
@@ -50,6 +51,10 @@ The customer interface supports product discovery, product details, a shopping c
 The project is designed to demonstrate how a lightweight web interface can bring together an online shopping flow and practical sales analytics in one application.
 
 > **Important:** BlueStore is a front-end project. It does not currently use a remote application server or a shared database. Browser-created orders are stored locally in the browser.
+
+**Live Demo:** [https://dani-labbafi.github.io/Ecommerce-Experience-and-Sales/](https://dani-labbafi.github.io/Ecommerce-Experience-and-Sales/)  
+**Repository:** [https://github.com/dani-labbafi/Ecommerce-Experience-and-Sales](https://github.com/dani-labbafi/Ecommerce-Experience-and-Sales)  
+**Dataset:** [E-commerce Data — Kaggle](https://www.kaggle.com/datasets/hendabdelnasser/e-commerce-data/suggestions)
 
 ## Key Features
 
@@ -372,6 +377,109 @@ A shared production system would require a backend service, persistent database,
 
 ---
 
+
+## Dataset Source and Preparation
+
+The project is based on the **E-commerce Data** dataset published on Kaggle.
+
+- **Dataset:** E-commerce Data
+- **Source:** [Kaggle — E-commerce Data](https://www.kaggle.com/datasets/hendabdelnasser/e-commerce-data/suggestions)
+
+The original dataset contains a large number of records. To keep the project dataset manageable for the scope of this implementation and to make browser-side processing, visualization, and interaction more practical, the team selected a subset of rows from the original dataset.
+
+The selected records retain their original row-level structure; the preparation process was a **row selection/reduction**, not a claim that all records were aggregated or statistically summarized. Therefore, the dashboard operates on a reduced working subset rather than the complete original dataset. Any conclusions drawn from the dashboard should be interpreted in light of this reduced data coverage.
+
+## Project Links
+
+- **Live website:** [BlueStore — Live Demo](https://dani-labbafi.github.io/Ecommerce-Experience-and-Sales/)
+- **GitHub repository:** [Ecommerce-Experience-and-Sales](https://github.com/dani-labbafi/Ecommerce-Experience-and-Sales)
+- **Original dataset:** [E-commerce Data on Kaggle](https://www.kaggle.com/datasets/hendabdelnasser/e-commerce-data/suggestions)
+
+## Team Contributions
+
+BlueStore was developed collaboratively, with the following areas of responsibility:
+
+| Team member | Main responsibility | Contribution |
+|---|---|---|
+| **Yasaman Serajeddin Mir Ghaed** (یاسمن سراج الدین میر قائد) | Page structure and visual design | Structure and appearance of the website interface |
+| **Mahshid Bagheri** (مهشید باقری) | Data preparation and product table | Selecting/preparing the working data, displaying records in tables, and implementing search functionality |
+| **Amir Ali Ghorbani** (امیر علی قربانی) | Charts and visualization | Developing the charts and visual representations used in the analytics dashboard |
+| **Amir Mohammad Labbafi** (امیر محمد لبافی) | Documentation and project coordination | Project documentation, final testing, and coordination of the project report |
+
+These responsibilities describe the team's primary areas of contribution and do not imply that members worked in complete isolation; integration and review were part of the collaborative project process.
+
+## Analytical and Technical Review
+
+### 1. DIKW: From Data to Management Decisions
+
+The DIKW model describes how raw **Data** can be transformed into **Information**, interpreted to develop **Knowledge**, and then used to support **Wisdom** or informed decisions. BlueStore provides a practical example of this progression.
+
+- **Data:** The starting point is the selected subset of e-commerce records. Individual records contain the available transaction and product attributes. At this stage, the records are observations, not yet management conclusions.
+- **Information:** The application organizes and processes these records into understandable measures, including order counts, units sold, revenue, average order value, product-level performance, country breakdowns, and time-based summaries. Tables, filters, and charts make the data easier to interpret.
+- **Knowledge:** By examining the information together, a user can recognize patterns within the selected records. Examples include products contributing a larger share of recorded revenue, differences between price tiers, variation in activity across countries, or concentrations of orders at particular hours. ABC/Pareto analysis and product comparisons help structure these observations.
+- **Wisdom / decision support:** A manager may use these observations to decide which products deserve further investigation, which customer markets warrant closer review, or when more detailed operational data should be collected. The dashboard supports this reasoning; it does not make decisions automatically.
+
+**Important interpretation boundary:** The dataset is a reduced subset selected from the original Kaggle collection. Consequently, the findings describe the records included in this project and should not automatically be generalized to the entire original dataset, a current business, or future sales. The available fields also do not support claims about profit, verified stock, or delivery performance.
+
+### 2. Relational Database Design for a Larger-Scale System
+
+The current application is a static front-end project and does not connect to a shared relational database. Nevertheless, if BlueStore were extended into a multi-user organizational system, a relational data model could separate customers, orders, products, and order line items. This would reduce unnecessary duplication and make transactional data easier to maintain.
+
+A possible logical schema is:
+
+| Table | Example fields | Purpose |
+|---|---|---|
+| **Customers** | `customer_id` (PK), `customer_name`, `email`, `country` | Stores customer-level information |
+| **Products** | `product_id` (PK), `stock_code`, `product_name`, `unit_price` | Stores the product catalogue |
+| **Orders** | `order_id` (PK), `customer_id` (FK), `order_date`, `order_status` | Stores one record per order |
+| **OrderItems** | `order_item_id` (PK), `order_id` (FK), `product_id` (FK), `quantity`, `unit_price_at_order` | Stores the products and quantities belonging to each order |
+| **Countries** (optional) | `country_id` (PK), `country_name` | Provides a consistent reference for country values |
+
+**Relationships**
+
+- One customer can place many orders: `Customers (1) → (N) Orders`.
+- One order can contain many order items: `Orders (1) → (N) OrderItems`.
+- One product can appear in many order items: `Products (1) → (N) OrderItems`.
+- The `OrderItems` table resolves the many-to-many relationship between orders and products.
+
+**Design considerations for scale**
+
+Primary keys should uniquely identify records, while foreign keys preserve referential integrity. Frequently queried fields—such as order dates, customer references, product references, and order identifiers—may be indexed after reviewing actual query patterns. Historical unit price should be stored on the order line so that later product-price changes do not rewrite the value of an earlier transaction.
+
+For larger datasets, the system could use pagination, carefully designed indexes, database transactions, backups, and monitoring. Analytical workloads could also be separated from operational transactions through reporting views or a data warehouse. These are proposed future-design considerations, not components currently implemented in BlueStore.
+
+### 3. Organizational Network Infrastructure: Client–Server Architecture
+
+The published BlueStore application currently runs as a static website through GitHub Pages. It does not have an application server or shared database. Therefore, orders stored in a browser's `localStorage` are local to that browser and are not automatically available to other users or devices.
+
+For organizational use, a client–server architecture would be more appropriate:
+
+1. **Client layer:** Employees or customers use a browser on a computer, tablet, or phone to access the storefront or dashboard.
+2. **Web/application layer:** A web server delivers the interface, while an application/API server validates requests, applies business rules, checks permissions, and processes order operations.
+3. **Database layer:** A central database stores customers, products, orders, and order items. The database should not be exposed directly to public clients.
+4. **Network and security layer:** HTTPS protects data in transit. Firewalls, controlled network access, monitoring, backups, and secure administrative access help protect the service.
+
+In this model, a browser sends a request to the application API. The application validates the request and the user's permissions, communicates with the database, and returns only the information the user is authorized to see. This enables multiple authorized users to work with a consistent source of data.
+
+The architecture above is a proposed direction for future development. It should not be confused with the current GitHub Pages deployment, which is front-end only.
+
+### 4. Security Risks and Data Privacy
+
+An e-commerce application may process personal and transactional information. Even a student prototype should distinguish demonstration data from real customer data and avoid publishing sensitive information.
+
+Key risks and suitable controls include:
+
+- **Unauthorized access:** Use authentication, role-based authorization, strong password handling, and least-privilege permissions in a future server-backed version.
+- **Exposure of personal information:** Collect only information needed for the service, restrict access to customer records, and avoid placing names, addresses, contact details, or identifiable order information in public screenshots or repository files.
+- **Unsafe data transmission:** Use HTTPS for all client-server communication and avoid transmitting sensitive information through insecure channels.
+- **Input and application attacks:** Validate and sanitize input on the server, use parameterized database queries, and apply protections against common web vulnerabilities such as cross-site scripting and injection.
+- **Browser storage limitations:** `localStorage` is not a secure shared database. Data stored there is accessible to scripts running in the same origin and can be modified or cleared by the user. It should not be used to store secrets or sensitive payment information.
+- **Data loss and integrity:** A production system needs controlled database transactions, backups, recovery procedures, logging, and monitoring.
+- **Third-party and operational risks:** Dependencies, hosting configuration, administrator accounts, and exported files should be reviewed and protected.
+
+For the current BlueStore prototype, the most relevant practical precautions are to use non-sensitive sample data, keep private information out of screenshots and commits, and remember that local browser storage is intended only for demonstration. A production deployment would require a security review, privacy policy, access controls, and appropriate data-retention practices.
+
+
 ## Technology Stack
 
 | Technology | Role |
@@ -478,10 +586,10 @@ These limitations are documented to distinguish implemented functionality from p
 
 BlueStore is a collaborative project developed by:
 
-- **Amir Mohammad Labbafi** — امیر محمد لبافی
-- **Mahshid Bagheri** — مهشید باقری
-- **Yasaman Serajeddin Mir Ghaed** — یاسمن سراج الدین میر قائد
-- **Amir Ali Ghorbani** — امیر علی قربانی
+- **Amir Mohammad Labbafi** — امیر محمد لبافی — Documentation, final testing, and report coordination
+- **Mahshid Bagheri** — مهشید باقری — Data preparation, tables, and search
+- **Yasaman Serajeddin Mir Ghaed** — یاسمن سراج الدین میر قائد — Page structure and visual design
+- **Amir Ali Ghorbani** — امیر علی قربانی — Charts and data visualization
 
 ---
 
@@ -496,6 +604,116 @@ BlueStore is a collaborative project developed by:
 هدف پروژه، نمایش کاربرد فناوری‌های تحت وب در کنار تحلیل داده‌های فروش و فراهم‌کردن دیدی مدیریتی از اطلاعات موجود است.
 
 > **نکته مهم:** نسخه فعلی BlueStore یک پروژه Front-end است و به سرور یا پایگاه داده مشترک متصل نیست. سفارش‌هایی که از طریق فروشگاه ثبت می‌شوند، در حافظه محلی همان مرورگر ذخیره می‌شوند.
+
+
+## منبع دیتاست و روش آماده‌سازی داده‌ها
+
+داده‌های پروژه از دیتاست **E-commerce Data** منتشرشده در وب‌سایت Kaggle دریافت شده‌اند.
+
+- **نام دیتاست:** E-commerce Data
+- **منبع:** [دیتاست E-commerce Data در Kaggle](https://www.kaggle.com/datasets/hendabdelnasser/e-commerce-data/suggestions)
+
+دیتاست اولیه شامل تعداد زیادی رکورد است. با توجه به حجم داده‌ها و محدوده اجرایی پروژه، تیم تعدادی از ردیف‌های دیتاست اصلی را انتخاب کرد و نسخه‌ای کوتاه‌تر را به‌عنوان دیتاست کاری پروژه مورد استفاده قرار داد.
+
+رکوردهای انتخاب‌شده ساختار اصلی خود را حفظ کرده‌اند؛ بنابراین روش آماده‌سازی داده در این پروژه **انتخاب و کاهش تعداد ردیف‌ها** بوده است، نه تجمیع یا خلاصه‌سازی آماری رکوردها. در نتیجه، داشبورد بر اساس زیرمجموعه‌ای از دیتاست اصلی کار می‌کند و نه تمام رکوردهای منبع اولیه. تفسیر نتایج باید با در نظر گرفتن همین محدودیت انجام شود.
+
+## لینک‌های پروژه
+
+- **نسخه آنلاین سایت:** [مشاهده BlueStore](https://dani-labbafi.github.io/Ecommerce-Experience-and-Sales/)
+- **مخزن GitHub:** [Ecommerce-Experience-and-Sales](https://github.com/dani-labbafi/Ecommerce-Experience-and-Sales)
+- **دیتاست اصلی:** [E-commerce Data در Kaggle](https://www.kaggle.com/datasets/hendabdelnasser/e-commerce-data/suggestions)
+
+## اعضای گروه و تقسیم وظایف
+
+| عضو گروه | حوزه مسئولیت | شرح مشارکت |
+|---|---|---|
+| **یاسمن سراج الدین میر قائد** | ساختار و ظاهر صفحات | طراحی ساختار صفحات و ظاهر رابط کاربری سایت |
+| **مهشید باقری** | آماده‌سازی داده و جدول محصولات | انتخاب و آماده‌سازی داده‌های مورد استفاده، نمایش اطلاعات در جدول و پیاده‌سازی قابلیت جست‌وجو |
+| **امیر علی قربانی** | نمودارها و مصورسازی | توسعه نمودارها و نمایش‌های بصری مورد استفاده در داشبورد تحلیلی |
+| **امیر محمد لبافی** | مستندسازی و هماهنگی پروژه | مستندسازی پروژه، آزمون نهایی و هماهنگی تهیه گزارش |
+
+این تقسیم‌بندی حوزه‌های اصلی مسئولیت هر عضو را مشخص می‌کند؛ با این حال، یکپارچه‌سازی و بازبینی نهایی پروژه بخشی از همکاری گروهی بوده است.
+
+## بررسی تحلیلی و فنی پروژه
+
+### ۱. تحلیل زنجیره DIKW؛ از داده تا تصمیم مدیریتی
+
+مدل DIKW نشان می‌دهد که چگونه **داده (Data)** می‌تواند به **اطلاعات (Information)** تبدیل شود، از تحلیل اطلاعات **دانش (Knowledge)** به دست آید و در نهایت این دانش برای تصمیم‌گیری آگاهانه یا **خرد (Wisdom)** به کار رود. پروژه BlueStore نمونه‌ای کاربردی از این مسیر را نشان می‌دهد.
+
+- **داده (Data):** نقطه شروع پروژه، زیرمجموعه انتخاب‌شده از رکوردهای دیتاست تجارت الکترونیک است. هر رکورد مجموعه‌ای از ویژگی‌های تراکنش و محصول را در بر می‌گیرد. در این مرحله، رکوردها صرفاً مشاهدات خام هستند و هنوز به‌تنهایی نتیجه مدیریتی محسوب نمی‌شوند.
+- **اطلاعات (Information):** برنامه داده‌ها را سازمان‌دهی و به شاخص‌های قابل فهم تبدیل می‌کند؛ از جمله تعداد سفارش‌ها، تعداد واحدهای فروخته‌شده، درآمد ثبت‌شده، میانگین ارزش سفارش، عملکرد محصولات، تفکیک کشورها و خلاصه‌های زمانی. جدول‌ها، فیلترها و نمودارها درک این اطلاعات را ساده‌تر می‌کنند.
+- **دانش (Knowledge):** با بررسی هم‌زمان اطلاعات می‌توان الگوهایی را در رکوردهای انتخاب‌شده تشخیص داد؛ برای مثال محصولاتی که سهم بیشتری از درآمد ثبت‌شده دارند، تفاوت گروه‌های قیمتی، تفاوت فعالیت ثبت‌شده بین کشورها یا تمرکز سفارش‌ها در ساعت‌های خاص. تحلیل ABC و پارتو و مقایسه محصولات به ساختارمندشدن این شناخت کمک می‌کنند.
+- **خرد و پشتیبانی تصمیم (Wisdom):** مدیر می‌تواند با استفاده از این مشاهدات تصمیم بگیرد کدام محصولات به بررسی بیشتر نیاز دارند، کدام بازارها باید دقیق‌تر مطالعه شوند یا برای تحلیل عملیاتی چه داده‌های تکمیلی باید جمع‌آوری شود. داشبورد از فرایند استدلال پشتیبانی می‌کند، اما به‌صورت خودکار تصمیم نمی‌گیرد.
+
+**محدودیت مهم در تفسیر:** دیتاست پروژه زیرمجموعه‌ای انتخاب‌شده از مجموعه اصلی Kaggle است. بنابراین نتایج، توصیف‌کننده رکوردهای موجود در پروژه هستند و نباید بدون بررسی به کل دیتاست اصلی، یک کسب‌وکار واقعی یا فروش آینده تعمیم داده شوند. همچنین فیلدهای موجود برای نتیجه‌گیری درباره سود، موجودی تأییدشده یا عملکرد تحویل کافی نیستند.
+
+### ۲. طراحی پایگاه داده رابطه‌ای برای توسعه در مقیاس بزرگ
+
+نسخه فعلی برنامه یک پروژه Front-end استاتیک است و به پایگاه داده رابطه‌ای مشترک متصل نیست. با این حال، اگر BlueStore به یک سامانه سازمانی چندکاربره توسعه پیدا کند، می‌توان اطلاعات مشتریان، سفارش‌ها، محصولات و اقلام سفارش را در جدول‌های جداگانه نگهداری کرد. این تفکیک از تکرار غیرضروری اطلاعات جلوگیری می‌کند و نگهداری داده‌های تراکنشی را ساده‌تر می‌سازد.
+
+یک طرح منطقی پیشنهادی می‌تواند شامل جدول‌های زیر باشد:
+
+| جدول | نمونه فیلدها | کاربرد |
+|---|---|---|
+| **Customers** | `customer_id` (کلید اصلی)، `customer_name`، `email`، `country` | نگهداری اطلاعات مشتری |
+| **Products** | `product_id` (کلید اصلی)، `stock_code`، `product_name`، `unit_price` | نگهداری کاتالوگ محصولات |
+| **Orders** | `order_id` (کلید اصلی)، `customer_id` (کلید خارجی)، `order_date`، `order_status` | ثبت اطلاعات هر سفارش |
+| **OrderItems** | `order_item_id` (کلید اصلی)، `order_id` (کلید خارجی)، `product_id` (کلید خارجی)، `quantity`، `unit_price_at_order` | نگهداری محصولات و تعداد هر محصول در سفارش |
+| **Countries** (اختیاری) | `country_id` (کلید اصلی)، `country_name` | یکسان‌سازی مقادیر کشورها |
+
+**روابط بین جدول‌ها**
+
+- هر مشتری می‌تواند چند سفارش داشته باشد: رابطه یک به چند بین `Customers` و `Orders`.
+- هر سفارش می‌تواند شامل چند قلم سفارش باشد: رابطه یک به چند بین `Orders` و `OrderItems`.
+- هر محصول می‌تواند در اقلام سفارش متعددی ظاهر شود: رابطه یک به چند بین `Products` و `OrderItems`.
+- جدول `OrderItems` رابطه چندبه‌چند میان سفارش‌ها و محصولات را مدیریت می‌کند.
+
+**ملاحظات طراحی در مقیاس بزرگ**
+
+کلیدهای اصلی باید هر رکورد را به‌صورت یکتا مشخص کنند و کلیدهای خارجی یکپارچگی ارجاعی را حفظ کنند. پس از بررسی الگوی واقعی پرس‌وجوها، می‌توان برای فیلدهایی مانند تاریخ سفارش، شناسه مشتری، شناسه محصول و شناسه سفارش ایندکس تعریف کرد. قیمت واحد در زمان ثبت سفارش نیز باید در ردیف سفارش ذخیره شود تا تغییر قیمت فعلی محصول، سوابق تراکنش‌های گذشته را تغییر ندهد.
+
+برای حجم‌های بزرگ‌تر، صفحه‌بندی نتایج، ایندکس‌گذاری اصولی، تراکنش‌های پایگاه داده، پشتیبان‌گیری و پایش عملکرد اهمیت پیدا می‌کنند. همچنین می‌توان بار تحلیلی را با استفاده از نماهای گزارش‌گیری یا انبار داده از پردازش تراکنش‌های عملیاتی جدا کرد. این موارد پیشنهادهایی برای توسعه آینده‌اند و در نسخه فعلی BlueStore پیاده‌سازی نشده‌اند.
+
+### ۳. زیرساخت شبکه‌ای سازمانی و معماری Client–Server
+
+نسخه منتشرشده BlueStore در حال حاضر به‌صورت یک وب‌سایت استاتیک از طریق GitHub Pages اجرا می‌شود و سرور برنامه یا پایگاه داده مشترک ندارد. بنابراین سفارش‌هایی که در `localStorage` مرورگر ذخیره می‌شوند، مختص همان مرورگر هستند و به‌صورت خودکار در اختیار کاربران یا دستگاه‌های دیگر قرار نمی‌گیرند.
+
+برای استفاده سازمانی، معماری کلاینت–سرور مناسب‌تر است:
+
+۱. **لایه کلاینت:** کارکنان یا مشتریان از طریق مرورگر رایانه، تبلت یا تلفن همراه به فروشگاه یا داشبورد دسترسی پیدا می‌کنند.
+
+۲. **لایه وب و برنامه:** وب‌سرور رابط کاربری را ارائه می‌دهد و سرور برنامه یا API درخواست‌ها را اعتبارسنجی می‌کند، قوانین کسب‌وکار را اجرا می‌کند، سطح دسترسی را می‌سنجد و عملیات سفارش را پردازش می‌کند.
+
+۳. **لایه پایگاه داده:** پایگاه داده مرکزی اطلاعات مشتریان، محصولات، سفارش‌ها و اقلام سفارش را ذخیره می‌کند. پایگاه داده نباید مستقیماً در معرض دسترسی عمومی کلاینت‌ها قرار گیرد.
+
+۴. **لایه شبکه و امنیت:** استفاده از HTTPS برای حفاظت از داده در مسیر انتقال، دیواره آتش، کنترل دسترسی شبکه، پایش، پشتیبان‌گیری و دسترسی امن مدیران به حفاظت از سامانه کمک می‌کند.
+
+در این معماری، مرورگر درخواست را به API برنامه ارسال می‌کند. برنامه درخواست و مجوز کاربر را بررسی می‌کند، با پایگاه داده ارتباط می‌گیرد و فقط اطلاعاتی را برمی‌گرداند که کاربر مجاز به مشاهده آن است. به این ترتیب، چند کاربر مجاز می‌توانند با یک منبع داده یکپارچه کار کنند.
+
+این معماری، مسیر پیشنهادی توسعه آینده است و نباید با وضعیت فعلی میزبانی BlueStore در GitHub Pages که صرفاً Front-end است، اشتباه گرفته شود.
+
+### ۴. ریسک‌های امنیتی و حریم خصوصی داده‌ها
+
+یک سامانه تجارت الکترونیک ممکن است اطلاعات شخصی و تراکنشی کاربران را پردازش کند. حتی در یک نمونه دانشگاهی نیز باید داده‌های نمایشی را از اطلاعات واقعی مشتریان تفکیک کرد و از انتشار اطلاعات حساس جلوگیری نمود.
+
+مهم‌ترین ریسک‌ها و کنترل‌های پیشنهادی عبارت‌اند از:
+
+- **دسترسی غیرمجاز:** در نسخه سرورمحور آینده باید احراز هویت، کنترل دسترسی مبتنی بر نقش، نگهداری امن گذرواژه و اصل حداقل سطح دسترسی پیاده‌سازی شود.
+- **افشای اطلاعات شخصی:** فقط اطلاعات ضروری جمع‌آوری شود، دسترسی به سوابق مشتریان محدود باشد و نام، نشانی، اطلاعات تماس یا شناسه‌های قابل شناسایی سفارش در تصاویر عمومی و فایل‌های مخزن قرار نگیرند.
+- **انتقال ناامن اطلاعات:** تمام ارتباطات کلاینت و سرور باید از HTTPS استفاده کنند و اطلاعات حساس نباید از مسیرهای ناامن منتقل شوند.
+- **حملات از طریق ورودی‌ها و برنامه:** ورودی‌ها باید در سمت سرور اعتبارسنجی و پاک‌سازی شوند، پرس‌وجوهای پایگاه داده به‌صورت پارامتری اجرا شوند و در برابر آسیب‌پذیری‌هایی مانند XSS و تزریق کد محافظت صورت گیرد.
+- **محدودیت ذخیره‌سازی مرورگر:** `localStorage` پایگاه داده امن و مشترک نیست. اسکریپت‌های همان مبدأ می‌توانند به داده‌های آن دسترسی داشته باشند و کاربر نیز می‌تواند داده‌ها را تغییر دهد یا پاک کند. بنابراین نباید اطلاعات محرمانه یا اطلاعات پرداخت در آن ذخیره شوند.
+- **از دست رفتن یا تغییر داده:** سامانه عملیاتی به تراکنش‌های کنترل‌شده پایگاه داده، نسخه پشتیبان، روش بازیابی، ثبت رخدادها و پایش نیاز دارد.
+- **ریسک‌های سرویس‌های جانبی و عملیات:** وابستگی‌های نرم‌افزاری، تنظیمات میزبانی، حساب‌های مدیران و فایل‌های خروجی باید بررسی و محافظت شوند.
+
+برای نمونه فعلی BlueStore، اقدامات عملی مهم شامل استفاده از داده‌های غیرحساس و نمونه، جلوگیری از انتشار اطلاعات خصوصی در تصاویر و فایل‌های مخزن و درک محدودیت ذخیره‌سازی محلی مرورگر است. انتشار نسخه عملیاتی به بررسی امنیتی، سیاست حفظ حریم خصوصی، کنترل دسترسی و قواعد مناسب نگهداری داده نیاز خواهد داشت.
+
+## دسترسی به نسخه آنلاین و مخزن پروژه
+
+- **سایت:** [مشاهده BlueStore](https://dani-labbafi.github.io/Ecommerce-Experience-and-Sales/)
+- **مخزن کد:** [مشاهده در GitHub](https://github.com/dani-labbafi/Ecommerce-Experience-and-Sales)
+- **منبع داده:** [دیتاست در Kaggle](https://www.kaggle.com/datasets/hendabdelnasser/e-commerce-data/suggestions)
+
 
 ## قابلیت‌های اصلی
 
@@ -667,6 +885,6 @@ BlueStore در وضعیت فعلی یک نمونه Front-end برای نمایش
 
 **BlueStore — Storefront meets Sales Analytics**
 
-[Live Demo](https://dani-labbafi.github.io/test3/) · [GitHub Repository](https://github.com/dani-labbafi/test3)
+[Live Demo](https://dani-labbafi.github.io/Ecommerce-Experience-and-Sales/) · [GitHub Repository](https://github.com/dani-labbafi/Ecommerce-Experience-and-Sales)
 
 </div>
