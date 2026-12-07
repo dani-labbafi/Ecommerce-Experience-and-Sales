@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlueStore — Project Tests</title>
+<style>
+:root{color-scheme:dark;--bg:#081321;--panel:#102238;--line:#24415d;--text:#e8f1fb;--muted:#9bb0c6;--cyan:#38bdf8;--green:#34d399;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#12304d 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.8 Tahoma,Arial,sans-serif;padding:28px}
+main{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1{font-size:26px;margin:0}.sub{color:var(--muted);margin:4px 0 20px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card,.test{background:rgba(16,34,56,.92);border:1px solid var(--line);border-radius:14px;padding:15px}
+.metric{font-size:28px;font-weight:bold;direction:ltr;text-align:right}.metric-label{color:var(--muted);font-size:13px}
+.test{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+.test-name{font-weight:600}.detail{font-size:12px;color:var(--muted);direction:ltr;text-align:left;overflow-wrap:anywhere}
+.status{font-size:12px;font-weight:bold;border-radius:20px;padding:3px 11px;white-space:nowrap;direction:ltr}
+.pass{color:#052e24;background:var(--green)}.fail{color:#4c0519;background:var(--red)}
+.note{margin-top:20px;padding:14px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:13px}
+button{border:0;border-radius:9px;padding:9px 16px;background:var(--cyan);color:#062033;font-weight:bold;cursor:pointer}
+@media(max-width:600px){body{padding:15px}.summary{grid-template-columns:1fr 1fr}.summary .card:last-child{grid-column:span 2}.test{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div><h1>BlueStore | گزارش آزمون نرم‌افزار</h1><div class="sub">آزمون توابع واقعی پروژه — نسخه مستقل و بدون تغییر اطلاعات اصلی مرورگر</div></div><button onclick="location.reload()">اجرای دوباره آزمون‌ها</button></div>
+ <section class="summary">
+  <div class="card"><div class="metric" id="total">0</div><div class="metric-label">تعداد کل آزمون‌ها</div></div>
+  <div class="card"><div class="metric" id="passed">0</div><div class="metric-label">آزمون‌های موفق</div></div>
+  <div class="card"><div class="metric" id="failed">0</div><div class="metric-label">آزمون‌های ناموفق</div></div>
+ </section>
+ <div id="results"></div>
+ <div class="note">نکته: این صفحه توابع لایه داده و منطق اصلی پروژه (core.js) را با داده آزمایشی بررسی می‌کند. آزمون کامل ظاهر صفحات، نمودارها، فرم‌های HTML و سازگاری دستگاه‌ها محسوب نمی‌شود. ذخیره‌سازی در این صفحه با حافظه موقت شبیه‌سازی شده و سفارش‌های واقعی مرورگر تغییر نمی‌کنند.</div>
+</main>
+<script src="data.js"></script>
+<script>
+/* Isolated in-memory storage: tests never touch the user's real LocalStorage. */
+(() => {
+ const mem = {};
+ Object.defineProperty(window, "localStorage", { configurable:true, value:{
+  getItem:k => Object.prototype.hasOwnProperty.call(mem,k) ? mem[k] : null,
+  setItem:(k,v) => { mem[k]=String(v); },
+  removeItem:k => { delete mem[k]; },
+  clear:() => { Object.keys(mem).forEach(k=>delete mem[k]); }
+ }});
+})();
+</script>
+<script src="js/core.js"></script>
+<script>
+const results = [];
+function test(name, fn) {
+ try { const detail=fn(); results.push({name,ok:true,detail:detail===undefined?"":String(detail)}); }
+ catch(e) { results.push({name,ok:false,detail:e && e.message ? e.message : String(e)}); }
+}
+function eq(actual, expected, message) {
+ if (JSON.stringify(actual)!==JSON.stringify(expected))
+  throw new Error((message||"مقدار با انتظار برابر نیست")+` | expected=${JSON.stringify(expected)} actual=${JSON.stringify(actual)}`);
+}
+function ok(value,message){if(!value)throw new Error(message||"شرط برقرار نبود");}
+
+test("پاک‌سازی متن ورودی (App.clean)",()=>{eq(App.clean("  Ali <script>\n Test  ",40),"Ali script Test");});
+test("محدودکردن طول متن",()=>{eq(App.clean("ABCDEFGHIJ",5),"ABCDE");});
+test("خنثی‌سازی کاراکترهای HTML (App.esc)",()=>{eq(App.esc(`<b>"A"&'B'</b>`),"&lt;b&gt;&quot;A&quot;&amp;&#39;B&#39;&lt;/b&gt;");});
+test("محاسبه مجموع مقادیر (App.sum)",()=>{eq(App.sum([{v:10},{v:15},{v:5}],x=>x.v),30);});
+test("تجمیع محصولات بر اساس نام کالا",()=>{
+ const p=App.products([
+  {description:"Item A",stockcode:"A1",unitprice:10,quantity:2,total_amount:20,invoiceno:"100",date:"2020-01-01"},
+  {description:"Item A",stockcode:"A1",unitprice:12,quantity:3,total_amount:36,invoiceno:"101",date:"2020-01-02"},
+  {description:"Item B",stockcode:"B1",unitprice:5,quantity:1,total_amount:5,invoiceno:"100",date:"2020-01-01"}
+ ]);
+ eq(p.length,2); const a=p.find(x=>x.name==="Item A");
+ eq([a.qty,a.revenue,a.orderCount,a.priceCount],[5,56,2,2]);
+});
+test("تجمیع ردیف‌ها به سفارش",()=>{
+ const o=App.orders([
+  {invoiceno:"X1",quantity:2,total_amount:8,date:"2020-01-01",country:"UK",source:"dataset"},
+  {invoiceno:"X1",quantity:1,total_amount:4,date:"2020-01-01",country:"UK",source:"dataset"},
+  {invoiceno:"X2",quantity:1,total_amount:3,date:"2020-01-02",country:"DE",source:"dataset"}
+ ]);
+ eq(o.length,2); eq([o[0].units,o[0].total],[3,12]);
+});
+test("محاسبه چارک و صدک (App.quantile)",()=>{eq([App.quantile([1,2,3,4],.25),App.quantile([1,2,3,4],.5),App.quantile([1,2,3,4],.75)],[1,2,3]);});
+test("مرزهای دسته‌بندی قیمت",()=>{ok(App.inTier({price:10},{min:10,max:20}),"حد پایین باید شامل شود");ok(!App.inTier({price:20},{min:10,max:20}),"حد بالا باید خارج باشد");});
+test("افزودن کالا به سبد خرید",()=>{App.cart.clear();App.cart.add("A1",2);eq(App.cart.get(),{A1:2});});
+test("افزایش تعداد کالای موجود در سبد",()=>{App.cart.add("A1",3);eq(App.cart.get().A1,5);});
+test("محدودیت تعداد سبد خرید به ۹۹۹۹",()=>{App.cart.setQty("A1",12000);eq(App.cart.get().A1,9999);});
+test("حذف کالا از سبد خرید",()=>{App.cart.remove("A1");eq(App.cart.get(),{});});
+test("محاسبه تعداد کل اقلام سبد",()=>{App.cart.clear();App.cart.add("A1",2);App.cart.add("B1",4);eq(App.cart.count(),6);});
+test("تبدیل اقلام سبد به ردیف‌های معتبر کاتالوگ",()=>{
+ const catalog=[{stockcode:"A1",price:2.5},{stockcode:"B1",price:4}];
+ App.cart.clear();App.cart.add("A1",2);App.cart.add("UNKNOWN",1);
+ const lines=App.cart.lines(catalog);eq(lines.length,1);eq(lines[0].amount,5);
+});
+test("ساخت کد سفارش با قالب معتبر",()=>{const c=App.newCode();ok(/^ORD-[A-Z0-9]{6}$/.test(c),"قالب کد سفارش معتبر نیست");});
+test("تبدیل سفارش به لینک و بازیابی آن",()=>{
+ const order={code:"ORD-ABC234",customer:"Test User",country:"Germany",date:"2026-12-07",hour:10,items:[{stockcode:"A1",quantity:2,unitprice:3}]};
+ const token=App.encodeOrder(order), decoded=App.decodeOrder(token,[{stockcode:"A1",name:"Item A"}]);
+ ok(decoded,"سفارش رمزگشایی نشد");eq([decoded.code,decoded.customer,decoded.items[0].quantity,decoded.items[0].unitprice],["ORD-ABC234","Test User",2,3]);
+});
+test("ردکردن لینک سفارش نامعتبر",()=>{eq(App.decodeOrder("not-a-valid-token",[]),null);});
+test("ذخیره سفارش و تبدیل آن به ردیف محلی",()=>{
+ App.clearSavedOrders();
+ const order={code:"ORD-TST234",customer:"Test User",country:"Germany",date:"2026-12-07",hour:10,items:[{stockcode:"A1",description:"Item A",quantity:2,unitprice:3}]};
+ ok(App.saveOrder(order),"ذخیره سفارش آزمایشی ناموفق بود");
+ eq(App.savedOrders().length,1);const local=App.localRows();eq(local.length,1);eq(local[0].total_amount,6);
+ App.clearSavedOrders();
+});
+test("محافظت از خروجی CSV در برابر فرمول تزریقی",()=>{eq(App.csvCell("=1+1"),'"\\'=1+1"');});
+test("تعداد ردیف‌های دیتاست بارگذاری‌شده",()=>{ok(Array.isArray(window.data)&&window.data.length>0,"داده پروژه بارگذاری نشده");return `${window.data.length} ردیف` ;});
+
+const passed=results.filter(x=>x.ok).length, failed=results.length-passed;
+document.getElementById("total").textContent=results.length;
+document.getElementById("passed").textContent=passed;
+document.getElementById("failed").textContent=failed;
+document.getElementById("results").innerHTML=results.map((r,i)=>`<div class="test"><div><div class="test-name">${i+1}. ${r.name}</div><div class="detail">${r.detail.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}</div></div><span class="status ${r.ok?"pass":"fail"}">${r.ok?"PASS":"FAIL"}</span></div>`).join("");
+</script>
+</body></html>
