@@ -105,7 +105,7 @@ test("ذخیره سفارش و تبدیل آن به ردیف محلی",()=>{
  eq(App.savedOrders().length,1);const local=App.localRows();eq(local.length,1);eq(local[0].total_amount,6);
  App.clearSavedOrders();
 });
-test("محافظت از خروجی CSV در برابر فرمول تزریقی",()=>{eq(App.csvCell("=1+1"),'"\\'=1+1"');});
+test("محافظت از خروجی CSV در برابر فرمول تزریقی",()=>{eq(App.csvCell("=1+1"),"\"'=1+1\"");});
 test("تعداد ردیف‌های دیتاست بارگذاری‌شده",()=>{ok(Array.isArray(window.data)&&window.data.length>0,"داده پروژه بارگذاری نشده");return `${window.data.length} ردیف` ;});
 
 const passed=results.filter(x=>x.ok).length, failed=results.length-passed;
